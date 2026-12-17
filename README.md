@@ -62,7 +62,7 @@ takes and records.
 | `retro` | Reads a session back and proposes the smallest change to the environment, or the line to delete. User-invoked. |
 | `writing-great-skills` | The vocabulary for editing these skills. User-invoked. |
 
-A model-invoked skill's description is charged on every turn; a user-invoked
+In Claude Code a model-invoked skill's description is charged on every turn; a user-invoked
 one costs nothing until it is typed. `./scripts/audit.sh` prints the split and
 the bill: 19 model-invoked, 6 user-invoked, about 1,240 tokens of
 descriptions per turn.
@@ -72,7 +72,7 @@ descriptions per turn.
 A skill says what to do; a hook holds a session to it. One of these exists
 because the rule was already in a skill and was not followed: a round of
 parallel tickets left its merged worktrees on disk until the disk was almost full.
-They run in Claude Code alone, on every project of the machine.
+Automatic registration is specific to Claude Code, on every project of the machine.
 
 | Hook | What it does |
 |---|---|
@@ -80,11 +80,38 @@ They run in Claude Code alone, on every project of the machine.
 | `merged-worktrees.py` | After a `git merge` or `cherry-pick`, names the session's own merged subagent worktrees, and refuses a new subagent while one is left. It names them and deletes nothing. |
 | `no-long-sleep.py` | Refuses a foreground `sleep` over 60 s in a main session, which would hold its turn open and keep messages from other sessions out. |
 
+Other hosts can call the same checks directly (Python 3.11+). These are
+commands, not automatic enforcement. Wire them into the host's own events
+or run them manually. Use the absolute path to the scripts in this clone.
+
+```bash
+python3 hooks/context-watch.py --tokens 96000 --window 120000
+printf '%s\n' 'sleep 90' | python3 hooks/no-long-sleep.py --check
+python3 /path/to/cy-skills/hooks/merged-worktrees.py --idle ../worker-a ../worker-b
+```
+
+- Supply the current prompt size, not cumulative usage. The reminder fires
+  at 50% and 80% of the supplied window. No transcript access is needed.
+- Pass only main-session foreground commands. A detected long sleep exits 1
+  with a reason on stderr. The command is never executed.
+- Run the worktree check from the integration checkout. Pass only idle paths
+  owned by this session. It prints clean, unlocked candidates integrated
+  into the current HEAD, one per line. Inspect before cleanup; nothing is deleted.
+
 ## Install
 
 ```bash
 git clone https://github.com/Martingale42/cy-skills.git
 cd cy-skills
+./install.sh --portable         # create ~/.agents/skills only; no hooks or Claude settings
+./install.sh --portable "$HOME/.codex/skills"  # or choose the host's directory
+./install.sh --portable --uninstall           # remove the default portable links
+```
+
+These are alternatives. To remove links in a custom directory, pass the
+same directory when uninstalling. For the original multi-target installer:
+
+```bash
 ./install.sh                    # symlink every skill into ~/.claude, ~/.codex, ~/.agents, install the hooks
 ./install.sh --all              # the same, creating the directories that are missing
 ./install.sh --no-hooks         # skills alone
@@ -103,13 +130,18 @@ as `settings.json.before-cy-skills`. Running the script again changes nothing.
 
 What the set assumes from its surroundings:
 
-- An agent harness with skills, subagents and git worktrees. It is written
-  against Claude Code; the other two directories are linked for agents that
-  read the same format.
+- A host that reads `SKILL.md`. Keep the set together: relative references
+  resolve from the file containing them. In shell examples `SKILLS_DIR` is
+  the absolute directory containing the installed skills, not the project.
+- Use native delegation if available and permitted. Otherwise work serially
+  and report self-review as such. Independent approval still requires a
+  separate reviewer. Without session tools, `handoff` returns a kickoff
+  for the owner to paste into the next session.
 - `git`, and `gh` for projects whose tracker is GitHub issues. The Python
   scripts run through `uv`.
-- `orient` is user-invoked, so nothing reaches it unless the user's global
-  instruction file tells the agent it exists. One line there is enough.
+- Ask for `orient` to see the map. Hosts that ignore
+  `disable-model-invocation` may still load user-only skills; each carries
+  a matching instruction, not a guarantee of host enforcement.
 - Some skills refer to "the owner's global agent file" for house rules such
   as naming and explanation style. Without one, those references are inert.
 

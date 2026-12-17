@@ -5,7 +5,7 @@ model type). Explorers run in parallel and only read. Paste the template; fill
 the bracketed parts.
 
 ```
-Agent tool (Explore):
+Read-only exploration:
   description: "Explore NT context: [area]"
   prompt: |
     You are exploring NautilusTrader for a contribution to upstream

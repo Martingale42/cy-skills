@@ -4,45 +4,43 @@ description: Use when the context-watch hook says the context passed the hand-of
 argument-hint: "What will the next session be used for?"
 ---
 
-A handoff carries work into a new session in its own worktree, started from a
-task chip the user clicks. Never clear this session to continue in it: a
-cleared session starts no turn on its own, and one whose PR has merged is
-archived the moment it goes idle.
+A handoff gives the owner a standalone kickoff for another session. A host
+may offer a task launcher; the text alone must also work. Never rely on
+clearing the current context to start a new turn.
 
 If the user passed arguments, treat them as what the next session will focus on
 and tailor the kickoff to it.
 
 ## 1. Free the work in flight
 
-The new worktree starts from the default branch and sees nothing of this one.
-In the worktree that holds the branch, which may not be this session's own,
-commit what is in flight (a WIP commit is fine), then `git switch --detach`:
-worktrees share branches, and git refuses to check out a branch another
-worktree holds. What git cannot carry, such as a running stack or files under
-an ignored path, the kickoff names by absolute path.
+Record the checkout path, branch, HEAD and working tree status. By default
+resume in that checkout once this session stops writing; no commit or branch
+change is needed. For a separate worktree, Git cannot check out the same
+branch twice. Only with approval, checkpoint this task's changes and detach
+the clean source worktree. Otherwise keep the original checkout and name
+any uncommitted work. Identify local-only dependencies and ignored outputs.
 
 ## 2. Write the kickoff
 
 It stands alone; the new session sees nothing of this one:
 
 - the goal, what done means, and where the work stands;
-- first step: `git fetch`, then `git switch <branch>` for work in flight, or
-  `git switch -c <new-branch> origin/<base-branch>` for new work, naming the
-  base explicitly;
+- first step: verify the checkout, branch and status above. For a new worktree
+  name the exact base and any fetch or switch needed; a local commit isn't
+  available in an independent clone;
 - the decisions made and why, with specs, plans, ADRs, issues, commits and
   diffs referenced by path or URL instead of copied;
 - the owner gates: what it must stop and ask about;
 - a "suggested skills" section naming the skills it should invoke;
-- last step: "When done, find the session titled '<this session's title>' with
-  ListAgents and report via SendMessage: the PR link, the acceptance numbers,
-  the open questions. If it is no longer listed, report to the owner
-  directly." The title comes from `mcp__ccd_session_mgmt__get_session` with
-  `session_id: "self"`.
+- last step: report the PR link, acceptance numbers and open questions to
+  the owner, or back to this session if the host supports messaging and the
+  destination is known.
 
 Redact API keys, passwords and personal information.
 
 ## 3. Send it
 
-Call `mcp__ccd_session__spawn_task` with the kickoff as its prompt, a short
-imperative title and a one-sentence tldr, then tell the user the chip is
-ready. The user starts it with one click; this session's part ends there.
+If available, offer a user-started task with the kickoff as its prompt, a
+short imperative title and a one-sentence summary. Confirm creation before
+reporting success. Without a launcher, or if it fails, return the kickoff
+in one fenced block for the owner to paste into a new session.

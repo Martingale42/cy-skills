@@ -1,11 +1,11 @@
 # Flow: a project that has never been configured for these skills
 
-Starting situation: you're in a repo that has no `CLAUDE.md` written for this
+Starting situation: you're in a repo that has no agent instructions for this
 setup, or one that predates it — the skills exist on the machine, but nothing
 here has told them where this project keeps its specs, its ADRs, its
 glossary, or its build commands.
 
-This flow produces exactly one artifact: that project's `CLAUDE.md`. Before
+This flow produces one source of project instructions: `AGENTS.md`. Before
 writing a word of it, probe the environment. Every row below is something you
 read from the repo, not something you ask the human:
 
@@ -31,7 +31,8 @@ One optional step follows the probe, taken only if the repo warrants it:
 `domain-modeling` seeds `CONTEXT.md` if the project has domain concepts worth
 naming — some small tools don't.
 
-Then write the `CLAUDE.md` itself through `maintaining-project-docs` Family 3.
+Then write `AGENTS.md` through `maintaining-project-docs` Family 3, preserving
+existing instructions and adding a Claude import only for projects that use it.
 Its "Writing one" procedure is the reason the probe came first: that
 procedure requires having actually run every command — the build, the test
 invocation, the lint — before writing it down as a documented command, not

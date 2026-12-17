@@ -10,7 +10,7 @@ Traditional Chinese, and they may pass it on. The work can be one or more PRs, a
 of operations.
 
 The page belongs to explainer's series. Explainer owns the template, the scripts and the design
-system under `~/.claude/skills/explainer/`; this skill copies from them and decides what the report
+system under `../explainer/`; this skill copies from them and decides what the report
 says. A fix to those files is explainer's work, not part of a report.
 
 ## The three labels
@@ -28,8 +28,9 @@ The template's fourth label, 論文聲稱, has no use here. A number with no sou
 
 ## Step 1. Keep a work directory
 
-Scratchpads are wiped after a few days, and a republish needs its inputs. Work in
-`~/.claude/handoff/<slug>/`, where the slug names the repo and the topic:
+For each shell, set `SKILLS_DIR` to the absolute parent of the folder containing this
+`SKILL.md`. Reuse an existing report directory on updates. For a new report use
+`${XDG_DATA_HOME:-$HOME/.local/share}/cy-skills/handoff/<slug>/`, naming the repo and topic:
 
 - `claims.csv` is the ledger;
 - `src/` holds helper scripts and test files;
@@ -59,7 +60,7 @@ the command this session ran or the file it read.
 
 ## Step 3. Outline the page
 
-Read `~/.claude/skills/explainer/references/lesson-book.md` now, for its sections Anatomy,
+Read `../explainer/references/lesson-book.md` now, for its sections Anatomy,
 Interactive pieces, Design system, Gotchas and Publishing. Its Lesson order is for research
 material, and the chapters below replace it.
 
@@ -121,8 +122,8 @@ When the page is published, its link goes into stage E's approval package, and t
 ## Step 4. Build the page
 
 1. Run Artifact `quickstart` with `intent: "other"`; a harness with no Artifact tool skips it. Load
-   `artifact-diagramming` for the diagrams, and `dataviz` when the page has a chart.
-2. Copy `~/.claude/skills/explainer/templates/lesson-book.html` to `page/template.html` and write
+   `artifact-diagramming` for diagrams and `dataviz` for charts if available.
+2. Copy `../explainer/templates/lesson-book.html` to `page/template.html` and write
    the chapters into it. Replace every placeholder: `<title>`, the hero, the table of contents,
    every legend line, and the footer. Remove the demo lesson and the demo code at the end of the
    script; keep the helpers and `bind()`.
@@ -132,10 +133,10 @@ When the page is published, its link goes into stage E's approval package, and t
 4. Export, build, convert the punctuation, and check:
 
    ```bash
-   uv run --no-project python ~/.claude/skills/change-report/scripts/export_data.py claims.csv page/data.json
-   uv run --no-project python ~/.claude/skills/explainer/scripts/build_page.py --data page/data.json --template page/template.html --out page/<slug>.html
-   uv run --no-project python ~/.claude/skills/change-report/scripts/fullwidth_punct.py page/<slug>.html
-   uv run --no-project --with playwright python ~/.claude/skills/explainer/scripts/check_page.py page/<slug>.html --out page/shots
+   uv run --no-project python "$SKILLS_DIR/change-report/scripts/export_data.py" claims.csv page/data.json
+   uv run --no-project python "$SKILLS_DIR/explainer/scripts/build_page.py" --data page/data.json --template page/template.html --out page/<slug>.html
+   uv run --no-project python "$SKILLS_DIR/change-report/scripts/fullwidth_punct.py" page/<slug>.html
+   uv run --no-project --with playwright python "$SKILLS_DIR/explainer/scripts/check_page.py" page/<slug>.html --out page/shots
    ```
 
    `fullwidth_punct.py` converts `, : ; ? !` and paired parentheses next to CJK to full width, and

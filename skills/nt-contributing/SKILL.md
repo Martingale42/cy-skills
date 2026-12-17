@@ -32,14 +32,15 @@ make targets, what never gets committed).
 
 ## Stage A: the request
 
-**A0. Environment.** From inside the checkout:
+**A0. Environment.** In each shell, set `SKILLS_DIR` to the absolute parent
+of the folder containing this `SKILL.md`. From inside the checkout:
 
 ```bash
-bash ~/.claude/skills/nt-contributing/scripts/nt-env-check.bash
+bash "$SKILLS_DIR/nt-contributing/scripts/nt-env-check.bash"
 ```
 
 Every later make, cargo or prek command starts with
-`source ~/.claude/skills/nt-contributing/scripts/nt-env.bash &&` because each
+`source "$SKILLS_DIR/nt-contributing/scripts/nt-env.bash" &&` because each
 Bash call is a fresh shell. `NOT READY` stops the run here with the FAIL lines
 verbatim; the fixes are in `preflight.md` section 1 and the check's own
 messages. Done when the check prints `READY`.
@@ -111,8 +112,10 @@ Done when both files exist and the writer lists no unsupported claims.
 
 ## Stage C: the review the tool runs
 
-Dispatch one subagent to run `/code-review low` on the branch in the checkout.
-Without `--comment`: findings stay in the report, nothing is posted. Every
+Run a local, read-only branch review in a fresh context when available
+(`/code-review low` without `--comment` where supported). Otherwise inspect
+the diff against the base for regressions and missing tests in a separate pass.
+Findings stay in the report, nothing is posted. Every
 finding goes back to B3 as a fix task, with the finding pasted. Done when the
 review reports no findings, or every finding has been sent to B3.
 
@@ -197,9 +200,7 @@ out only when the user says so.
 ## Hard guards
 
 - Never `git push` to the upstream remote. Never `gh` anything on
-  `nautechsystems/nautilus_trader` outside stage F. The deny rules in
-  `~/.claude/settings.json` back this at the tool level; the skill does not
-  rely on them.
+  `nautechsystems/nautilus_trader` outside stage F, even on hosts without deny rules.
 - Never `--no-verify`, never amend a pushed commit, never force-push.
 - Never touch `RELEASES.md`, `.github/workflows`, `.github/actions`,
   generated stubs by hand, or `python/uv.lock`.

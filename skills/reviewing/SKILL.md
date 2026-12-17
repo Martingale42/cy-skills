@@ -18,7 +18,7 @@ Every finding leaves with one of four **dispositions**, and the disposition
 is the routing:
 
 - **fix now**: a gap in this change whose recommended fix fails the test
-  in `~/.claude/skills/ticketing/references/tracker.md`'s `needs-decision`
+  in `../ticketing/references/tracker.md`'s `needs-decision`
   row. Goes to the fix pass (step 4). Where the fix chooses between
   options, apply the one you recommend (a fix, or the code kept as built)
   and name it in the ledger as the reviewer's choice with the options
@@ -52,13 +52,13 @@ through step 3 like any arrival.
    uncommitted work, run in the worktree that holds the branch; for a PR,
    its base and head from `gh pr view`. Confirm both refs resolve and the
    diff is non-empty before anything is dispatched. Find the spec the way
-   `~/.claude/skills/ticketing/references/tracker.md` says a spec is
+   `../ticketing/references/tracker.md` says a spec is
    recorded, starting from the tickets the commits or the PR body name.
    When there is none (a diff from outside this workflow), ask the owner
    once; if there is still none, the Spec axis reads the PR description and
    commit messages as the claim and says so. Collect the Standards sources:
    the agent file (AGENTS.md, CLAUDE.md), CONTRIBUTING, any coding
-   standards, the owner's global agent file (`~/.claude/CLAUDE.md`) for its
+   standards, the owner's active global instructions (if any) for their
    rules about code, which bind every change the owner's agents make, and
    the linter and hook config that says what is already enforced. Where the
    global file and the repository's own disagree, the repository's wins. Then write in one sentence what the change claims, from the
@@ -66,11 +66,14 @@ through step 3 like any arrival.
    when the diff is non-empty, the spec path or its absence is known, and
    the claim is written.
 
-2. **Run the three axes together.** Three fresh-context subagents in one
+2. **Run all three axes.** Where permitted, use three fresh-context subagents in one
    message, each given the range, the commit list (`git log <base>..HEAD
    --oneline`) and its brief, with the common tail below appended. None
    gets this session's history, so each reads the work rather than the
-   author's account of it.
+   author's account of it. Without delegation, run the same briefs in
+   separate passes against the same range, including any later recheck.
+   Label this a single-agent review; it cannot satisfy a requirement for
+   independent approval.
 
    - **Spec** reads the spec and the tickets cut from it, then the code
      itself rather than any report or commit message about it, since a
@@ -209,7 +212,7 @@ through step 3 like any arrival.
    where it chose; dropped, and why; kept as is, now in decided trade-offs;
    deferred, with its issue number or ticket; held for the owner, with its
    tracker reference). Deferred findings enter the tracker as `needs-triage` in
-   the brief shape that `~/.claude/skills/ticketing/references/tracker.md`
+   the brief shape that `../ticketing/references/tracker.md`
    gives a deferred finding, naming this review, the commit under review and
    any run that already hit it, as that file defines a run; one no run has hit
    also carries the `unseen` tag that file defines. They are read back at

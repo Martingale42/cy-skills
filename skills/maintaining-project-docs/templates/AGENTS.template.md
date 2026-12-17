@@ -1,7 +1,7 @@
 # <PROJECT> — Agent Instructions
 
 <!-- HINT: Keep ONLY what is unique to this project and not derivable. Point at
-     the lifecycle docs; never restate the system-level ~/.claude/CLAUDE.md (if a
+     the lifecycle docs; never restate the global agent instructions (if a
      rule is global it already applies). Verify every command and fact before
      writing it. Delete all <!-- HINT --> comments when done. -->
 

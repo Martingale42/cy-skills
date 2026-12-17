@@ -8,6 +8,7 @@
 # Usage:
 #   ./install.sh                 # symlink into every target dir that exists
 #   ./install.sh --all           # ...and create any missing target dirs
+#   ./install.sh --portable      # create ~/.agents/skills only, no hooks
 #   ./install.sh DIR [DIR...]    # install only into the given dir(s), no hooks
 #   ./install.sh --no-hooks      # skills alone
 #   ./install.sh --copy          # copy instead of symlinking
@@ -30,9 +31,10 @@ METHOD="symlink"
 FORCE=0
 CREATE_MISSING=0
 WITH_HOOKS=1
+PORTABLE=0
 EXPLICIT_TARGETS=()
 
-usage() { sed -n '2,20p' "$0" | sed 's/^# \{0,1\}//'; exit "${1:-0}"; }
+usage() { sed -n '2,/^$/p' "$0" | sed 's/^# \{0,1\}//'; exit "${1:-0}"; }
 
 while [[ $# -gt 0 ]]; do
   case "$1" in
@@ -40,6 +42,7 @@ while [[ $# -gt 0 ]]; do
     --copy)         METHOD="copy" ;;
     --force|-f)     FORCE=1 ;;
     --all)          CREATE_MISSING=1 ;;
+    --portable)     PORTABLE=1 ;;
     --no-hooks)     WITH_HOOKS=0 ;;
     -h|--help)      usage 0 ;;
     -*)             echo "unknown flag: $1" >&2; usage 1 ;;
@@ -48,6 +51,10 @@ while [[ $# -gt 0 ]]; do
   shift
 done
 
+if [[ $PORTABLE -eq 1 ]]; then
+  if [[ ${#EXPLICIT_TARGETS[@]} -eq 0 ]]; then EXPLICIT_TARGETS=("$HOME/.agents/skills"); fi
+  if [[ $MODE == install ]]; then CREATE_MISSING=1; fi
+fi
 if [[ ${#EXPLICIT_TARGETS[@]} -gt 0 ]]; then
   TARGETS=("${EXPLICIT_TARGETS[@]}")
   WITH_HOOKS=0

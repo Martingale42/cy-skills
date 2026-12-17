@@ -18,7 +18,7 @@ rules:
   reports. They drift because *nothing structurally binds them to the code*.
 
 Open work is not a document this skill keeps. It lives in the tracker that
-`~/.claude/skills/ticketing/references/tracker.md` defines, issues or ticket
+`../ticketing/references/tracker.md` defines, issues or ticket
 files, and moving it through its states is `triage`'s job, user-invoked, so
 that sitting is the owner's to open. This skill writes a deferred item into
 the tracker and stops there.
@@ -34,7 +34,7 @@ happens when two copies can both be hand-edited.
 | Doc formats across projects | `templates/*.template.md` | copied verbatim by `scaffold-docs.sh` |
 | API reference | rustdoc / docstrings | compiler + doctests |
 | Translations | the declared source-language doc | regenerated at each release sweep |
-| Agent instructions | `AGENTS.md` | `CLAUDE.md` is one line, `@AGENTS.md`, importing it |
+| Agent instructions | `AGENTS.md` | Optional Claude Code import: `@AGENTS.md` in `CLAUDE.md` |
 | A finding's evidence | its `docs/audits/` report | the tracker item, in the tracker reference's shape, links the report instead of copying its measurements |
 | Doc and comment shape | `scripts/doc-lint.py` in the project | the hook, prek and CI all call that one script |
 
@@ -170,8 +170,7 @@ A single-audience doc keeps one file.
 The operating brief for the next agent session, the one reader that is *you*,
 next time.
 
-- **`AGENTS.md` is canonical.** It is the file Codex, Cursor and Gemini CLI
-  read on their own; Claude Code reads `CLAUDE.md`, so that file is one line,
+- **`AGENTS.md` is canonical.** For projects that use Claude Code, add `CLAUDE.md`:
   `@AGENTS.md`, importing it. One source, every tool. Claude-only material
   (a `.claude/rules/` pointer, a skill name) goes below the import line in
   `CLAUDE.md`, and almost nothing qualifies.
@@ -179,15 +178,15 @@ next time.
   highest-ROI section is the exact command block: agents burn tokens guessing
   whether it's `cargo test` or `uv run pytest`. Everything else **points**
   rather than duplicates: architecture → `docs/concepts/` + `ROADMAP.md`.
-  Whatever is global already applies from `~/.claude/CLAUDE.md`.
+  Keep global rules in the host's global instructions.
 - **`README.md` is for humans**: quick start, configuration, where things are.
   It is rewritten when those change and holds no dates, rounds or history: an
   operational narrative belongs in `docs/guides/`, a change in CHANGELOG. A
   README that collects session notes stops answering "how do I run this"
   within a few rounds.
 
-**Template**: `templates/AGENTS.template.md` + `templates/CLAUDE.template.md`
-(or `scaffold-docs.sh … --agent`). Sections: What this is · Commands ·
+**Template**: `templates/AGENTS.template.md` and optionally `templates/CLAUDE.template.md`.
+Sections: What this is · Commands ·
 Architecture · Project-specific conventions · Gotchas · Lifecycle docs.
 
 ### The next-session test
@@ -218,8 +217,7 @@ Plenty of true, interesting facts pass "useful" and fail this.
 
 ### Failure modes
 
-- **Restating the global file**: anything in `~/.claude/CLAUDE.md` already
-  applies to this project. Repeating it doubles the cost and creates two places
+- **Restating active global instructions** doubles the cost and creates two places
   to edit.
 - **Restating a skill's description**: a model-invoked skill's description is
   already in every window; naming its triggers again is duplication.
@@ -262,7 +260,7 @@ writing happens.
   rule and offending line. A tree carrying old debt is gated on "adds none"
   while the debt is cleared in its own sub-project; `--all` reports
   everything for that job.
-- **Three callers, one script.** `.claude/settings.json` (template:
+- **One script for local checks and CI.** Optionally, Claude Code's `.claude/settings.json` (template:
   `templates/claude-settings.template.json`) runs it as a `PostToolUse` hook
   on `Write|Edit` (exit 2 feeds the reason back to the model, which fixes the
   file in the same turn) and as a `Stop` hook over the diff. The project's
@@ -278,13 +276,13 @@ writing happens.
 When a project first grows past a README, run:
 
 ```
-scripts/scaffold-docs.sh <project-dir> --agent
+scripts/scaffold-docs.sh <project-dir> --portable
 ```
 
-It drops `ROADMAP.md`, `CHANGELOG.md`, `AUDIT.md`, and (with `--agent`)
-`AGENTS.md`, `CLAUDE.md`, `.claude/rules/docs.md`, `.claude/settings.json`,
-`scripts/doc-lint.py` and `scripts/doc-lint-measure.py` from the templates,
-verbatim and without clobbering. Then fill the `<PLACEHOLDERS>` (the
+It drops `ROADMAP.md`, `CHANGELOG.md`, `AUDIT.md`, `AGENTS.md`,
+`scripts/doc-lint.py` and `scripts/doc-lint-measure.py` without clobbering.
+For Claude Code projects use `--agent` instead to include `CLAUDE.md`,
+`.claude/rules/docs.md` and `.claude/settings.json`. Then fill the `<PLACEHOLDERS>` (the
 **Commands** block of `AGENTS.md` first, it has the highest ROI), wire
 `doc-lint` into the project's pre-commit and CI, and re-measure its limits
 before the first release. Open work needs no root file: the first deferred

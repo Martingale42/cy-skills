@@ -34,7 +34,7 @@ work; report only what the ticket or the spec it cites makes a gap.
   under OWNER QUESTIONS; a declared departure waits for the owner, an
   undeclared one goes back to the implementer. A recorded default that
   passes the needs-decision test in
-  `~/.claude/skills/ticketing/references/tracker.md` is an undeclared
+  `../../ticketing/references/tracker.md` is an undeclared
   departure, returned to be filed under OWNER QUESTIONS.
 
 Any other choice the ticket left open and the commit body records is the

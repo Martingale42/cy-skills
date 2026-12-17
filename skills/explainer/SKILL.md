@@ -8,7 +8,7 @@ description: 把研究素材做成 explainer：先實跑或驗算，再講成繁
 An explainer turns someone else's research into four deliverables:
 
 1. a chat analysis;
-2. a lesson-book page published as a private Artifact;
+2. a lesson-book page, published privately when Artifacts are available;
 3. an offline single-file copy of that page that opens with no network;
 4. a report of what was checked and what was not.
 
@@ -58,8 +58,8 @@ both types.
 | Strategy design, backtests | [references/input-strategy.md](references/input-strategy.md) |
 
 Explore read-only until the decisions below can be asked with real facts: what exists on this
-host, what is missing, what the data covers. Then ask the owner the open decisions in one
-AskUserQuestion. Each decision has a recommended default. Record any decision the owner already
+host, what is missing, what the data covers. Ask the open decisions in one message or
+question form. Each decision has a recommended default. Record any decision the owner already
 stated, and leave it out of the question.
 
 - **What can run:** full rerun, outputs only, or a synthetic world plus an analogue.
@@ -73,8 +73,9 @@ Done when every decision has an answer or a stated default.
 
 ## Step 2. Keep a stable work directory
 
-Session scratchpads on this host are wiped after a few days, and a page that has to be republished
-or rebuilt later needs its inputs. Work in `~/.claude/handoff/<slug>/`:
+For each shell, set `SKILLS_DIR` to the absolute parent of the folder containing this
+`SKILL.md`. Reuse an existing report directory on updates. New reports need durable
+inputs outside the checkout; use `${XDG_DATA_HOME:-$HOME/.local/share}/cy-skills/handoff/<slug>/`:
 
 - `input/` holds copies of the PDF, notebooks or result files;
 - `src/` and `config/` hold scripts and TOML;
@@ -118,8 +119,8 @@ Name the page and the offline file that follow.
 
 ## Step 6. The lesson-book page
 
-1. Run Artifact `quickstart` with `intent: "other"`.
-2. Load `dataviz`, and load `artifact-diagramming` for the mechanism diagram.
+1. If available, run Artifact `quickstart` with `intent: "other"`.
+2. Use `dataviz` and `artifact-diagramming` if available; otherwise use the bundled template.
 3. Read [references/lesson-book.md](references/lesson-book.md), which covers lesson order, the
    design system, checks and gotchas.
 4. Start from `templates/lesson-book.html`.
@@ -127,18 +128,18 @@ Name the page and the offline file that follow.
 6. Build the fragment:
 
    ```bash
-   uv run --no-project python ~/.claude/skills/explainer/scripts/build_page.py --data page/data.json --template page/template.html --out page/<slug>.html
+   uv run --no-project python "$SKILLS_DIR/explainer/scripts/build_page.py" --data page/data.json --template page/template.html --out page/<slug>.html
    ```
 
 7. Check it before publishing:
 
    ```bash
-   uv run --no-project --with playwright python ~/.claude/skills/explainer/scripts/check_page.py page/<slug>.html --out page/shots
+   uv run --no-project --with playwright python "$SKILLS_DIR/explainer/scripts/check_page.py" page/<slug>.html --out page/shots
    ```
 
    Then look at the tiles yourself.
-8. Publish privately, record the URL in the README, and republish to the same URL for each later
-   lesson.
+8. With Artifacts, publish privately, record the URL in the README and reuse it on updates.
+   Otherwise deliver the checked offline file from Step 7 by path; do not upload it elsewhere.
 
 Done when:
 
@@ -154,8 +155,8 @@ page's work directory. If the published Artifact may be newer, read it with Arti
 1. Build it:
 
    ```bash
-   uv run --no-project python ~/.claude/skills/explainer/scripts/build_offline.py page/<slug>.html <slug>-offline.html
-   uv run --no-project --with playwright python ~/.claude/skills/explainer/scripts/check_page.py <slug>-offline.html --out page/shots-offline --offline
+   uv run --no-project python "$SKILLS_DIR/explainer/scripts/build_offline.py" page/<slug>.html <slug>-offline.html
+   uv run --no-project --with playwright python "$SKILLS_DIR/explainer/scripts/check_page.py" <slug>-offline.html --out page/shots-offline --offline
    ```
 
    `build_offline.py` downloads the four OFL fonts into `~/.cache/explainer-fonts/` on first use

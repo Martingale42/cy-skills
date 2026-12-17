@@ -4,6 +4,8 @@ description: Which skill or flow fits the situation right now — a map over thi
 disable-model-invocation: true
 ---
 
+Run only when the user explicitly requests this skill, not on an automatic hand-off.
+
 # Orient
 
 A flow is a named route through skills that already stand on their own — no
@@ -48,7 +50,7 @@ back; it is user-invoked, so that sitting is yours to open.
 
 Start at `nt-contributing`: it classifies the request (fix, issue-first
 feature, RFC), opens a worktree off upstream `develop`, and runs explore,
-implement, `/code-review`, targeted review and the local gate with subagents.
+implement, local branch review, targeted review and the local gate.
 You speak twice: the request, and the approval of the package it assembles,
 rendered by `change-report` in its PR contribution mode. Nothing reaches
 GitHub before that approval.
@@ -68,7 +70,7 @@ hurt. [references/flow-maintain.md](references/flow-maintain.md)
 
 ## A project never configured for these skills
 
-Start at `maintaining-project-docs`: it writes the project's own `CLAUDE.md`,
+Start at `maintaining-project-docs`: it writes the project's own `AGENTS.md`,
 after everything readable from the repo has been read — specs, ADRs, glossary,
 build commands. The human answers at most one question.
 [references/flow-setup.md](references/flow-setup.md)
@@ -80,7 +82,7 @@ Reached by their own description, not by a route:
 - **`research`** — cited findings from primary sources, left as a file.
 - **`browser-iteration`** — driving a real browser for visual correctness.
 - **`explainer`** — someone else's research, run or checked, then taught as a lesson-book page.
-- **`handoff`** — carry the work into a new session through a task chip.
+- **`handoff`** — carry the work into a new session with a kickoff or task chip.
 
 These are user-invoked, so no skill reaches them and neither does this map —
 each is yours to type:

@@ -34,7 +34,7 @@ of a merge commit cannot tell the two apart.
    checkout, or already cleaned. The base is the
    branch it split from (`git merge-base HEAD main`, or ask when that is
    unclear). Find the spec the way
-   `~/.claude/skills/ticketing/references/tracker.md` records one, and the
+   `../ticketing/references/tracker.md` records one, and the
    tickets the branch delivers. Take the ledger `reviewing` wrote: its
    `## Review` section, from the open PR or as handed over. Unless
    `reviewing`'s hand-off brings you here, read the ledger's
@@ -82,7 +82,7 @@ of a merge commit cannot tell the two apart.
 
    A part of the step only the owner can perform (a deploy or a run that
    needs sudo) is written as an owner action, the shape
-   `~/.claude/skills/ticketing/references/tracker.md` defines, and reaches
+   `../ticketing/references/tracker.md` defines, and reaches
    the owner as that file says, together with any action an implementer
    wrote on a ticket for after landing. One the step needs before landing holds
    the merge until its check passes, since a merge before it lands code

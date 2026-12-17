@@ -4,11 +4,13 @@ description: The owner's sitting over the tracker. Show what needs attention, ve
 disable-model-invocation: true
 ---
 
+Run only when the user explicitly requests this skill, not on an automatic hand-off.
+
 # Triage
 
 Triage is the sitting that moves deferred work through the tracker's states.
 The tracker itself, its five states and the shape of a brief are defined once,
-in `~/.claude/skills/ticketing/references/tracker.md`; read that file first
+in `../ticketing/references/tracker.md`; read that file first
 and work from it. This skill adds only what it leaves to the sitting: how an
 item is shown, verified and moved, where a rejection's reason is kept, the
 signal that opens an architecture round, the sweep of unseen tickets, and the
