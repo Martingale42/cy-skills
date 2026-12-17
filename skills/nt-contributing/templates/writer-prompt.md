@@ -7,7 +7,7 @@ issue). It writes files in the scratchpad; it never touches GitHub. Paste the
 template; fill the bracketed parts.
 
 ```
-Agent tool (general-purpose):
+Task:
   description: "Draft NT [PR|issue] text: [short name]"
   prompt: |
     You are drafting text a human contributor will submit to

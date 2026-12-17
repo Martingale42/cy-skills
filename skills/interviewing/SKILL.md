@@ -162,6 +162,6 @@ after: the implementer, the reviewer, the next round.
 
 5. **The owner approves.** Present the spec and ask for approval; fold in
    changes and ask again. Commit it and record it in the tracker the way
-   `~/.claude/skills/ticketing/references/tracker.md` says a spec is
+   `../ticketing/references/tracker.md` says a spec is
    recorded, so the tickets cut from it can name it. Done when the owner has
    approved the spec and it is in the tracker. Hand-off: `ticketing`.

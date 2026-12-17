@@ -44,4 +44,4 @@ map, not the plans.
 | the tracker | open work: GitHub issues, or `docs/plans/*-tickets.md` |
 | `AUDIT.md` | audit index → `docs/audits/` |
 | `CHANGELOG.md` | shipped changes (Keep a Changelog) |
-| `~/.claude/skills/maintaining-project-docs` | SOP for these docs |
+| `maintaining-project-docs` | SOP for these docs |

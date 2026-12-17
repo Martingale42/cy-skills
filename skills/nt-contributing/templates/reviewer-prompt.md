@@ -1,12 +1,12 @@
 # Targeted reviewer subagent prompt (stage D)
 
-Runs once per round after `/code-review low` (stage C) has reported. It does
+Runs once per round after the local review (stage C) has reported. It does
 not repeat that review. It checks the two things no tool checks: the manual
 rules from NT's coding standards, and that every stage C finding is actually
 fixed. Paste the template; fill the bracketed parts.
 
 ```
-Agent tool (general-purpose):
+Task:
   description: "Targeted review: [short name]"
   prompt: |
     You are the last reviewer before a NautilusTrader pull request goes to its

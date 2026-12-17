@@ -2,14 +2,14 @@
 # /// script
 # requires-python = ">=3.11"
 # ///
-"""Remind Claude to hand off when the main session's context grows past the owner's thresholds."""
+"""Suggest a handoff from a Claude transcript or a host-supplied prompt size."""
 
+import argparse
 import json
 import os
 import sys
 
-NEW_TASK_THRESHOLD = 500_000
-HANDOFF_THRESHOLD = 800_000
+DEFAULT_WINDOW = 1_000_000
 TAIL_BYTES = 4 * 1024 * 1024
 
 
@@ -37,24 +37,28 @@ def last_context_tokens(transcript_path: str) -> int | None:
     return None
 
 
+def reminder(tokens: int, window: int) -> str | None:
+    if tokens * 5 >= window * 4:
+        return (
+            f"Context is {tokens:,} tokens, past the 80% hand-off line. Finish or "
+            "checkpoint the current step, then propose a handoff before taking on more work."
+        )
+    if tokens * 2 >= window:
+        return (
+            f"Context is {tokens:,} tokens. If the previous main task is finished and this "
+            "prompt starts a new main task, propose a handoff before starting it."
+        )
+    return None
+
+
 def main() -> None:
     payload = json.load(sys.stdin)
     tokens = last_context_tokens(payload["transcript_path"])
-    if tokens is None or tokens < NEW_TASK_THRESHOLD:
+    if tokens is None or not (context := reminder(tokens, DEFAULT_WINDOW)):
         return
-    kilotokens = tokens // 1000
-    if tokens >= HANDOFF_THRESHOLD:
-        context = (
-            f"Context is {kilotokens}k tokens, past the owner's 800k hand-off line. Finish or "
-            "checkpoint the current step, then propose a handoff before taking on more work."
-        )
-        output = {"systemMessage": f"context {kilotokens}k ≥ 800k: finish up, then change session"}
-    else:
-        context = (
-            f"Context is {kilotokens}k tokens. If the previous main task is finished and this "
-            "prompt starts a new main task, propose a handoff before starting it."
-        )
-        output = {}
+    output = {}
+    if tokens >= 800_000:
+        output["systemMessage"] = f"context {tokens // 1000}k ≥ 800k: finish up, then change session"
     output["hookSpecificOutput"] = {
         "hookEventName": "UserPromptSubmit",
         "additionalContext": context,
@@ -63,6 +67,16 @@ def main() -> None:
 
 
 if __name__ == "__main__":
+    if sys.argv[1:]:
+        parser = argparse.ArgumentParser(description=__doc__)
+        parser.add_argument("--tokens", type=int, required=True)
+        parser.add_argument("--window", type=int, required=True)
+        args = parser.parse_args()
+        if args.tokens < 0 or args.window <= 0:
+            parser.error("expected nonnegative token count and positive window size")
+        if message := reminder(args.tokens, args.window):
+            print(message)
+        sys.exit(0)
     try:
         main()
     except Exception as exc:  # A reminder must never block a prompt.

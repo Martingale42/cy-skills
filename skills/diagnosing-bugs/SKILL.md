@@ -4,6 +4,8 @@ description: Diagnosis loop for hard bugs and performance regressions. Use when 
 disable-model-invocation: true
 ---
 
+Run only when the user explicitly requests this skill, not on an automatic hand-off.
+
 # Diagnosing Bugs
 
 A discipline for hard bugs. Skip phases only when explicitly justified.

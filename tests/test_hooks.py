@@ -2,7 +2,9 @@
 
 import json
 import os
+import re
 import subprocess
+import sys
 from pathlib import Path
 
 import pytest
@@ -106,6 +108,71 @@ def test_named_directories_and_no_hooks_leave_the_settings_alone(home: Path) -> 
     assert read_settings(home) == before
 
 
+def test_portable_install_and_uninstall_only_change_shared_skills(tmp_path: Path) -> None:
+    skills = tmp_path / ".agents/skills"
+    for _ in range(2):
+        result = install(tmp_path, "--portable")
+        assert result.returncode == 0, result.stderr
+        assert (skills / "interviewing").is_symlink()
+        assert not (tmp_path / ".claude").exists()
+        assert not (tmp_path / ".codex").exists()
+    assert install(tmp_path, "--portable", "--uninstall").returncode == 0
+    assert not list(skills.iterdir())
+
+
+def test_copied_skills_resolve_sibling_files_without_claude(home: Path) -> None:
+    before = read_settings(home)
+    skills = home / "custom agent/skills"
+    result = install(home, "--portable", "--copy", str(skills))
+    assert result.returncode == 0, result.stderr
+    assert read_settings(home) == before
+    assert not (home / ".agents").exists()
+    assert not (skills / "implementing").is_symlink()
+    for source in (REPOSITORY / "skills").glob("*/SKILL.md"):
+        assert (skills / source.parent.name / source.name).is_file()
+    for file in skills.rglob("*.md"):
+        body = file.read_text()
+        assert "~/.claude/skills/" not in body, file
+        for link in re.findall(r'\$SKILLS_DIR/([^"]+)"', body):
+            assert (skills / link).is_file(), (file, link)
+        for link in re.findall(r"(?<!\S)`?((?:\.\./)+[\w/-]+\.(?:md|html))\b", body):
+            assert (file.parent / link).is_file(), (file, link)
+
+
+@pytest.mark.parametrize("mode", ["--portable", "--agent"])
+def test_scaffold_only_adds_claude_files_in_legacy_mode(tmp_path: Path, mode: str) -> None:
+    script = REPOSITORY / "skills/maintaining-project-docs/scripts/scaffold-docs.sh"
+    project = tmp_path / "example project"
+    project.mkdir()
+    subprocess.run(["bash", script, project, mode], check=True)
+    assert (project / "AGENTS.md").is_file()
+    assert (project / "scripts/doc-lint.py").is_file()
+    assert (project / "CLAUDE.md").exists() == (mode == "--agent")
+    assert (project / ".claude/settings.json").exists() == (mode == "--agent")
+
+
+def cli(script: str, *args: str, cwd=None, stdin="") -> subprocess.CompletedProcess:
+    command = [sys.executable, REPOSITORY / "hooks" / script, *args]
+    return subprocess.run(command, cwd=cwd, input=stdin, capture_output=True, text=True)
+
+
+def test_portable_sleep_check_reads_a_command_without_executing_it(tmp_path: Path) -> None:
+    assert cli("no-long-sleep.py", "--check", stdin="sleep 60").returncode == 0
+    result = cli("no-long-sleep.py", "--check", cwd=tmp_path, stdin="touch ran; sleep 61")
+    assert result.returncode == 1
+    assert not (tmp_path / "ran").exists()
+
+
+@pytest.mark.parametrize("tokens,expected", [(499, ""), (500, "new main task"), (800, "hand-off line")])
+def test_portable_context_uses_the_host_window(tokens, expected) -> None:
+    result = cli("context-watch.py", "--tokens", str(tokens), "--window", "1000")
+    assert result.returncode == 0
+    if expected:
+        assert expected in result.stdout
+    else:
+        assert result.stdout == ""
+
+
 @pytest.mark.parametrize(
     ("payload", "is_refused"),
     [
@@ -171,3 +238,12 @@ def test_only_the_session_s_own_merged_idle_clean_worktrees_are_named(tmp_path: 
     assert run_hook("merged-worktrees.py", payload | {"agent_id": "a"}) == {}
     other = payload | {"hook_event_name": "PostToolUse", "tool_input": {"command": "git log"}}
     assert run_hook("merged-worktrees.py", other) == {}
+
+    # Non-Claude hosts supply only their own idle paths, regardless of naming.
+    custom = trees / "worker 7"
+    git(repository, "worktree", "add", "--detach", str(custom))
+    idle = [trees / f"agent-{name}" for name in ("picked", "open", "dirty", "running")]
+    result = cli("merged-worktrees.py", "--idle", *idle, custom, repository, cwd=repository)
+    assert result.returncode == 0, result.stderr
+    assert set(result.stdout.splitlines()) == {str(custom), str(trees / "agent-picked")}
+    assert custom.exists()

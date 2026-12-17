@@ -4,6 +4,8 @@ description: Retrospective on a session or round — reads its primary sources a
 disable-model-invocation: true
 ---
 
+Run only when the user explicitly requests this skill, not on an automatic hand-off.
+
 # Retro
 
 The owner has asked for a retrospective: a round ended, or the process itself
@@ -16,12 +18,10 @@ only by addition after each incident grows into sediment nobody reads back.
 ## Steps
 
 1. **Read the primary sources** of the session the owner names (the current
-   one when they name none). The transcript lives under
-   `~/.claude/projects/<slug>/<session-id>.jsonl`, where the slug is the
-   working directory's path with every `/` and `.` turned into `-`; each
-   line is one JSON
-   event, and `user` and `assistant` events carry the turns, tool calls and
-   tool results. Read with it the branch diff, the commits and the review
+   one when they name none). Use visible turns, the host's history for that
+   session or an owner-provided export. If unavailable, state the gap and
+   ask for the relevant excerpt before making claims about unseen turns.
+   Read with it the branch diff, the commits and the review
    ledger (the findings and what became of each). Memory of the session is a
    summary that already dropped the detail, so a friction point counts once
    you can cite where it happened and what it cost: the turns spent, the tool
@@ -48,11 +48,11 @@ only by addition after each incident grows into sediment nobody reads back.
      better than the implementer, who is already under context pressure.
    - **Hard to find**: the agent took many turns to locate a file, a
      dependency or a fact. Becomes a **navigation pointer**: one line in the
-     repository's `CLAUDE.md`, or a skill description, naming where the thing
-     is and when to reach for it. Pointers are what a `CLAUDE.md` is for; a
+     repository's agent instructions or a skill description, naming where the thing
+     is and when to reach for it. Pointers are what agent files are for; a
      rule in it is a sign the rule has no better home yet.
    - **No-op or sediment**: an instruction in a steering file (a skill, a
-     `CLAUDE.md`, a memory file) that the agent already obeys by default, that
+     project instruction file, a memory file) that the agent already obeys by default, that
      a tool now enforces, or that describes a world that has changed. Becomes
      a **deletion**. The test for each line: would removing it cause a
      mistake; is a tool already enforcing it; does it change behaviour at all.
@@ -84,7 +84,7 @@ only by addition after each incident grows into sediment nobody reads back.
    sees only the skill and the scenario, before and after the change, and
    comparing the process taken. The method is in `writing-great-skills`
    (user-invoked, so that hop is the owner's; the method's file,
-   `~/.claude/skills/writing-great-skills/testing-skills-with-subagents.md`,
+   `../writing-great-skills/testing-skills-with-subagents.md`,
    reads as plain reference).
    A deterministic check is checked by running it against the incident's
    input and watching it fail there and pass on a clean one. Done when each
@@ -95,7 +95,7 @@ only by addition after each incident grows into sediment nobody reads back.
    gives the friction point with its citation, the class, the change and its
    file, the scenario that checks it, and the incident line for the commit
    body. Proposals the owner accepts become tickets in the repository's
-   tracker (`~/.claude/skills/ticketing/references/tracker.md` for the
+   tracker (`../ticketing/references/tracker.md` for the
    rule), one per proposal, so an implementer can take one without this
    conversation. Done when every friction point from step 1 has a proposal
    or a written reason it needs none.

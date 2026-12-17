@@ -13,12 +13,17 @@ dispatch from the frontier, read reports, route questions and start merges,
 while fresh subagents write, review and merge the code, so your context
 holds reports rather than diffs and lasts the whole set. The
 frontier, what clears a blocker and how closure is recorded are defined in
-`~/.claude/skills/ticketing/references/tracker.md`; read it first, since you
+`../ticketing/references/tracker.md`; read it first, since you
 dispatch from that frontier and nothing else.
 
-Wait by ending your turn: a finished agent or background command starts the
-next one, and messages arrive between turns. While agents are out, keep one
-background `sleep 1800` as a fallback, since an agent can stall unnoticed.
+Use the host's wait or notification mechanism with a bounded timeout. End
+the turn to wait only if the host resumes it on completion.
+
+If delegation is unavailable or not permitted, take one ready ticket at a
+time. Use the same brief, report and checks, then review the diff in a
+separate pass before integrating. Mark the review as self-review; wait for
+a reviewer where independent review is required. Never simulate another
+agent. Queue work beyond the host's concurrency limit.
 
 Run the whole set without checking in between tickets. The owner hears from
 you at a phase boundary (see "Choices and owner gates") and when the set is
@@ -29,21 +34,20 @@ done.
 1. **Read the set.** The spec, every ticket in it and their blocking edges,
    found the way `tracker.md` records them. Create the integration branch off
    the default branch, in a worktree per `using-git-worktrees`, and record the
-   schedule: one task entry per ticket naming its blockers (TaskCreate where
+   schedule: one task entry per ticket naming its blockers (a task list where
    the session has it, otherwise once in your reply). Done when you can name
    the frontier and, for every ticket off it, what it waits for.
 
-2. **Dispatch the frontier.** Every frontier ticket in one message, one
-   background Agent call each with `isolation: "worktree"`, carrying the
-   brief below. Resolve the model from what the dispatch tool offers, and
+2. **Dispatch the frontier.** Give each implementer the brief below and
+   its own worktree via native isolation or `using-git-worktrees`. Resolve
+   the model from what the dispatch tool offers, and
    give the stronger tier to tickets heavy on judgment (a protocol, a wire
    format, a state machine, many files). A frontier ticket that cannot
    start before an owner action, named by the spec, the ticket or a
    report, waits, undispatched, for that action's check, and the action
    goes to the owner at the phase boundary with the rest; one whose check
    alone needs the action is dispatched and waits at step 3. Done when
-   every frontier ticket has an implementer in flight or waits on such an
-   action.
+   every frontier ticket is in flight, queued or waiting on such an action.
 
 3. **Route each report as it arrives.** Choices taken by default need nothing
    from you; they are in the commit body. Owner questions that pass the test
@@ -68,7 +72,7 @@ done.
    questions the spec itself. Done when every report in hand is routed.
 
 4. **Spec-review each finished ticket.** Dispatch a fresh subagent whose
-   message points it at `~/.claude/skills/implementing/references/spec-review.md`
+   message gives the absolute path to this skill's `references/spec-review.md`
    and names the ticket, the spec, the implementer's commit and its report.
    It asks one question, does the diff do what the ticket says, and returns
    gaps against the ticket alone. A gap goes back to the same implementer,
@@ -128,13 +132,16 @@ second copy that drifts from the file, and the implementer ends up asking
 which one holds. Where the ticket reads unclear enough to want restating,
 edit the ticket (committed on the integration branch between merges when
 the tracker is files) and point at it, so both readers work from one text.
-It names:
+Resolve skill references below relative to this file and give their absolute
+paths in the brief, since a worker starts elsewhere. It names:
 
 - **The ticket** by its tracker reference (issue number, or tickets file and
   ticket number) and **the spec** by path. The implementer reads both, the
   spec's decided trade-offs above all, before writing anything.
-- **The integration branch**, and the first step: `git reset --hard
-  <integration-branch>`, then `git log -1 --oneline` to confirm the tip. The
+- **The integration branch**, and the first step: confirm the ticket's
+  fresh, clean worktree starts at its tip with `git log -1 --oneline`.
+  If not, create a fresh ticket branch there from the integration tip;
+  stop on unexpected changes rather than resetting a shared checkout. The
   commits its blockers landed are there to read, since they hold the
   interfaces this ticket builds on.
 - **The build directory** for this worktree, its scratch location, and
@@ -162,7 +169,7 @@ It names:
   CHECK: <command>, and the output that shows it passing or failing
   DEFAULTS: each choice the ticket left open, what was taken, why
   OWNER QUESTIONS: only what passes the needs-decision test in
-    ~/.claude/skills/ticketing/references/tracker.md: the gap you hit and
+    ../ticketing/references/tracker.md: the gap you hit and
     what you built, with a suggestion where you have one, or none
   OWNER ACTIONS: steps only the owner can perform, as tracker.md defines
     an owner action: command or step, location, ticket and check, or none
@@ -271,9 +278,8 @@ its own check can still pass.
 
 Each of these keeps parallel worktrees from corrupting one another:
 
-- **Reset first.** An isolated worktree may start from the default branch
-  rather than the integration branch, so the implementer's first step is the
-  reset in its brief.
+- **Verify the base first.** Native isolation may start from the default
+  branch rather than the integration branch; check the tip as in the brief.
 - **One build directory per worktree** (`CARGO_TARGET_DIR` or the project's
   equivalent). A shared one lets one worktree's test run a binary another
   built and still report green.

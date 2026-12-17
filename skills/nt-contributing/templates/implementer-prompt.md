@@ -6,7 +6,7 @@ bracketed parts. On a fix round after review, the "Task" section is the
 findings to fix and "Context" carries the previous implementer's report.
 
 ```
-Agent tool (general-purpose):
+Task:
   description: "Implement NT change: [short name]"
   prompt: |
     You are implementing a change to NautilusTrader for a pull request to

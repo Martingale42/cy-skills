@@ -79,8 +79,9 @@ a disposition holds the step.
 
 Costs: minutes once the logs exist. `scripts/log-sweep.py` beside this skill
 folds raw logs into the class table, timestamps and ids stripped so one shape
-is one row:
+is one row. Set `SKILLS_DIR` to the absolute parent of the installed
+`interviewing` folder:
 
 ```bash
-docker logs <container> 2>&1 | ~/.claude/skills/interviewing/scripts/log-sweep.py
+docker logs <container> 2>&1 | "$SKILLS_DIR/interviewing/scripts/log-sweep.py"
 ```

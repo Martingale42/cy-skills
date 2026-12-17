@@ -7,6 +7,12 @@ All notable changes to this project are documented here. The format is based on
 
 ### Added
 
+- Portable installation and project scaffolding with `--portable`. Skills
+  resolve bundled files relative to their installation and support text
+  handoffs, serial review and offline reports without Claude Code. The
+  three hook scripts also accept standalone CLI inputs; their automatic
+  registration remains Claude Code specific.
+
 - `hooks/` — the Claude Code hooks the skills rely on travel with them:
   `context-watch`, `merged-worktrees` and `no-long-sleep`. `install.sh` links
   them and merges their registrations into `~/.claude/settings.json` without
