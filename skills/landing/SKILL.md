@@ -174,9 +174,10 @@ of a merge commit cannot tell the two apart.
    cites as evidence (a run's output directory) goes with the worktree, so
    copy it to the main checkout first. When the branch is checked out in the
    main checkout itself, check out the base there first. Then
-   `git branch -d <branch>`, or `-D` for a discard. An open PR, or a branch kept aside, keeps both. Done
-   when the worktree is removed or handed back per the reference, and the
-   branch is deleted.
+   `git branch -d <branch>`, or `-D` for a discard, and delete on the remote
+   the branch and every ticket branch of its set that is still there. An open
+   PR, or a branch kept aside, keeps both. Done when the worktree is removed
+   or handed back per the reference, and the branch is deleted in both places.
 
 8. **Report and offer what comes next.** Tell the owner the route, the
    evidence, the verification status in the spec's words, each owner

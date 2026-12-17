@@ -1,0 +1,8 @@
+{
+  "UserPromptSubmit": [{"script": "context-watch.py", "timeout": 10}],
+  "PreToolUse": [
+    {"matcher": "Agent", "script": "merged-worktrees.py", "timeout": 30},
+    {"matcher": "Bash", "script": "no-long-sleep.py", "timeout": 10}
+  ],
+  "PostToolUse": [{"matcher": "Bash", "script": "merged-worktrees.py", "timeout": 30}]
+}

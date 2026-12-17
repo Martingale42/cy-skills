@@ -16,6 +16,10 @@ frontier, what clears a blocker and how closure is recorded are defined in
 `~/.claude/skills/ticketing/references/tracker.md`; read it first, since you
 dispatch from that frontier and nothing else.
 
+Wait by ending your turn: a finished agent or background command starts the
+next one, and messages arrive between turns. While agents are out, keep one
+background `sleep 1800` as a fallback, since an agent can stall unnoticed.
+
 Run the whole set without checking in between tickets. The owner hears from
 you at a phase boundary (see "Choices and owner gates") and when the set is
 done.
@@ -84,11 +88,17 @@ done.
    - Merge (a cherry-pick when the ticket is one commit), then build the
      whole workspace, because two clean merges can still disagree on a type
      or a signature, and run the ticket's check on the integration branch.
-   - Remove the ticket's worktree and branch.
-   - Report the new tip, the build result and the check output.
+   - Copy out what the ticket cites from the worktree, then remove the
+     worktree and branch of the ticket and of each of its reviewers, now and
+     not at the end of the set, since each holds a full build.
+   - Delete the ticket's branch on the remote too if it was pushed:
+     `git push origin --delete <branch>`.
+   - Report the new tip, the build result, the check output and the
+     worktrees left.
 
    Done when the ticket's commit is on the integration branch with its check
-   green there, which clears it for the frontier.
+   green there, which clears it for the frontier, and `git worktree list`
+   no longer shows its worktrees.
 
 6. **Recompute the frontier** after each merge and dispatch what became
    ready, as in step 2. Done when the frontier is empty and nothing is in
@@ -247,8 +257,8 @@ applies it, a follow-up's fix included, and check a follow-up on a pull
 request already reviewed as `reviewing` step 4 checks a fix, since
 `landing` runs only the project's checks. A held ticket whose deviation is
 declined goes back to its implementer as a gap; merged work that differs
-from an answer goes to a follow-up before `reviewing`, from the ticket's
-implementer or, once its worktree is gone, a fresh one. The follow-up
+from an answer goes to a follow-up before `reviewing`, from a fresh
+implementer, since the ticket's own worktree went at its merge. The follow-up
 names every ticket merged after the overturned choice, or built on a
 branch that already held it, brings each that carries the choice to the
 answer, and reruns their checks on the integration branch, or in the
@@ -280,4 +290,6 @@ Each of these keeps parallel worktrees from corrupting one another:
   check mid-run.
 - **One implementer per worktree.** Each one's commit sweeps up the other's
   uncommitted files, so a follow-up goes to the implementer that owns the
-  worktree, and a new implementer gets a new one.
+  worktree, and a new implementer gets a new one. No implementer is kept
+  idle after its ticket merged: a fix found later goes to a fresh one,
+  pointed at the commit and the finding.

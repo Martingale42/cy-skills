@@ -9,16 +9,17 @@ enough that upstream sync is no longer wanted. `~/.claude/skills/*` symlinks her
 ## Commands
 
 ```bash
-./install.sh                    # symlink every skills/* into ~/.claude, ~/.codex, ~/.agents
+./install.sh                    # symlink every skills/* into ~/.claude, ~/.codex, ~/.agents, install hooks/*
 ./install.sh --uninstall        # remove only the links that resolve into this repo
 ./install.sh ~/.claude/skills   # one target
 
 ./scripts/audit.sh              # invocation mode + per-turn resident cost of the set
 ./scripts/verify-design.sh      # no orphans, no dangling refs, one path convention,
                                 # vocabulary layer reachable — exits non-zero on any
+uvx pytest tests                # the hooks and install.sh, in temporary home directories
 ```
 
-There is no build or test step; the Markdown is the deliverable. Validate a skill
+The skills have no build or test step; the Markdown is the deliverable. Validate a skill
 edit by dispatching subagents against it — see the `writing-great-skills` skill.
 
 ## Architecture
@@ -27,6 +28,12 @@ One directory per skill under `skills/`, each with a `SKILL.md` and optionally
 `references/` (loaded on demand via a context pointer) or `scripts/`. There is no
 build step — the Markdown is the deliverable. `install.sh` resolves each skill's
 name from its frontmatter, not its directory name.
+
+`hooks/` holds the Claude Code hooks that enforce what the skills only say, and
+`hooks/hooks.json` the event, matcher and timeout of each. `install.sh` links
+the scripts into `~/.claude/hooks/` and has `scripts/register-hooks.py` merge
+the registrations into `~/.claude/settings.json`, where other tools keep theirs.
+A hook another tool needs (a terminal's, an app's) stays with that tool.
 
 The set has a spine of stations: `interviewing` → `ticketing` →
 `implementing` → `reviewing` → `landing`, with `spike` as interviewing's branch
@@ -66,6 +73,9 @@ anyone opens the map.
 
 ## Gotchas
 
+- **A hook edited here is live in every session at once,** through the same
+  symlinks as the skills. Run the tests before merging: a hook that refuses
+  wrongly stops every project.
 - Install is a **symlink**, so editing here changes every loaded agent
   immediately. No staging buffer.
 - **A skill edited in a worktree is tested by its worktree path.**

@@ -30,7 +30,7 @@ interviewing ──> ticketing ──> implementing ──> reviewing ──> la
 | `ticketing` | Spec to tickets with blocking edges and a check each, published to the tracker: GitHub issues, or `docs/plans/*-tickets.md` when there is no GitHub remote. |
 | `implementing` | Dispatches the tracker's frontier to fresh implementers in their own worktrees, spec-reviews each ticket, and merges it onto one integration branch (or a pull request per ticket when the owner reviews each landing). Held questions are reconciled against the spec and reach the owner as amendments, once per phase. |
 | `reviewing` | One review of the whole branch on three axes (Spec, Standards, Attack). Every finding leaves with one disposition (fix now, needs decision, defer, drop), and the needs-decision items reach the owner at one checkpoint per branch. Also the entrance for findings that arrive from elsewhere. |
-| `landing` | Runs the project's checks, merges or opens the pull request with the review ledger, closes the tickets and cleans the worktree. |
+| `landing` | Runs the project's checks, merges or opens the pull request with the review ledger, closes the tickets and cleans the worktree and its branches, local and remote. |
 
 What reaches the owner is defined once, in
 `skills/ticketing/references/tracker.md`: a question is the owner's when its
@@ -67,20 +67,39 @@ one costs nothing until it is typed. `./scripts/audit.sh` prints the split and
 the bill: 19 model-invoked, 6 user-invoked, about 1,240 tokens of
 descriptions per turn.
 
+## The hooks
+
+A skill says what to do; a hook holds a session to it. One of these exists
+because the rule was already in a skill and was not followed: a round of
+parallel tickets left its merged worktrees on disk until the disk was almost full.
+They run in Claude Code alone, on every project of the machine.
+
+| Hook | What it does |
+|---|---|
+| `context-watch.py` | Tells a session past 500k tokens of context to propose a `handoff` before a new main task, and past 800k before any more work. |
+| `merged-worktrees.py` | After a `git merge` or `cherry-pick`, names the session's own merged subagent worktrees, and refuses a new subagent while one is left. It names them and deletes nothing. |
+| `no-long-sleep.py` | Refuses a foreground `sleep` over 60 s in a main session, which would hold its turn open and keep messages from other sessions out. |
+
 ## Install
 
 ```bash
 git clone https://github.com/Martingale42/cy-skills.git
 cd cy-skills
-./install.sh                    # symlink every skill into ~/.claude, ~/.codex, ~/.agents
-./install.sh ~/.claude/skills   # one target only
+./install.sh                    # symlink every skill into ~/.claude, ~/.codex, ~/.agents, install the hooks
+./install.sh --all              # the same, creating the directories that are missing
+./install.sh --no-hooks         # skills alone
+./install.sh ~/.claude/skills   # one target only, no hooks
 ./install.sh --copy             # copy instead of symlinking
-./install.sh --uninstall        # remove only the links that resolve into this clone
+./install.sh --uninstall        # remove the links into this clone and the hooks' registrations
 ```
 
 The script links each skill under the name in its frontmatter and skips any
 entry of the same name it did not create, unless `--force` is given. Install
 is a symlink, so an edit in the clone changes every agent at once.
+
+Installing the hooks edits `~/.claude/settings.json`: their registrations are
+merged in beside whatever is there, and the file as it was is kept next to it
+as `settings.json.before-cy-skills`. Running the script again changes nothing.
 
 What the set assumes from its surroundings:
 
@@ -102,6 +121,7 @@ it does. These are the checks this repository holds, and what each covers.
 | Check | What it shows | Where |
 |---|---|---|
 | Structure | Six checks in one command: no skill missing from the map, no reference to a retired skill, one path convention, the vocabulary skills reachable from a real caller, every reference to a user-invoked skill says whose hop it is, every bundled reference file named by a pointer. | `scripts/verify-design.sh` |
+| Hooks | What each hook refuses and lets through, and that the installer keeps other settings, can run twice and can be undone, each in a temporary home directory. | `tests/test_hooks.py` |
 | Resident cost | Invocation mode per skill and the description bytes charged per turn. | `scripts/audit.sh` |
 | Behaviour benchmark | Old skill text against new on scripted scenarios. Each run gets a fresh copy of a scratch repository and only the path of the `SKILL.md` under test; mechanical items are checked by script, judgement items by a separate grader against a fixed rubric with quoted evidence. Three runs per variant. | `docs/measurements/2026-09-18-spine-pruning-benchmark.md`, `docs/measurements/2026-10-06-sdd-ready-scheduling.md` |
 | Field audit | What the skills did in real use, counted from session transcripts, git histories and issues: which skills fire, where review findings go, which questions implementers send back and why. Two audits; each led to a redesign recorded in the changelog. | `docs/measurements/2026-10-22-harness-audit.md`, `docs/measurements/2026-11-01-pipeline-audit.md` |
@@ -147,8 +167,8 @@ files derive from which.
   on.
 - Written here: the current text of those seven rebuilt skills, `spike`,
   `landing`, `orient`, `browser-iteration`, `maintaining-project-docs`,
-  `explainer`, `change-report`, `diagnosing-unexpected-reboot` and
-  `nt-contributing`. `pragmatic-testing` was written in a fork of
+  `explainer`, `change-report`, `diagnosing-unexpected-reboot`,
+  `nt-contributing` and the hooks. `pragmatic-testing` was written in a fork of
   superpowers, where it replaced the test-driven-development skill.
 
 The material written here is MIT-licensed as well: see `LICENSE`.

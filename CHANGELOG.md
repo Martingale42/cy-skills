@@ -7,6 +7,12 @@ All notable changes to this project are documented here. The format is based on
 
 ### Added
 
+- `hooks/` — the Claude Code hooks the skills rely on travel with them:
+  `context-watch`, `merged-worktrees` and `no-long-sleep`. `install.sh` links
+  them and merges their registrations into `~/.claude/settings.json` without
+  touching other tools' hooks; `--no-hooks` leaves them out. `tests/` runs the
+  hooks and the installer in temporary home directories.
+
 - `explainer` — someone else's research (a paper, a code repo, executed
   notebooks whose code is missing, a trained model, a strategy backtest) is
   run or checked first, then delivered as four pieces: a verdict-first
@@ -133,6 +139,12 @@ All notable changes to this project are documented here. The format is based on
   are `FDB-1`–`FDB-3` in `BACKLOG.md`.
 
 ### Changed
+
+- A merged ticket leaves nothing behind. `implementing`'s merge step ends only
+  when the ticket's worktrees are gone and its branch is deleted here and on
+  the remote; a fix found later goes to a fresh implementer. `landing` deletes
+  the branch and its set's ticket branches on the remote too. The controller
+  waits by ending its turn, with one background timer as a fallback.
 
 - The rules a spec states about its types are found by search, not
   recalled. `interviewing`'s step 4 builds a field trace before the

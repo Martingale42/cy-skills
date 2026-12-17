@@ -1,18 +1,22 @@
 #!/usr/bin/env bash
 #
 # install.sh — make every skill in skills/ discoverable by symlinking each one
-# into the agent skills directories.
+# into the agent skills directories, and install the hooks in hooks/ for
+# Claude Code: each script linked into ~/.claude/hooks, each registration
+# merged into ~/.claude/settings.json beside whatever is there.
 #
 # Usage:
 #   ./install.sh                 # symlink into every target dir that exists
 #   ./install.sh --all           # ...and create any missing target dirs
-#   ./install.sh DIR [DIR...]    # install only into the given dir(s)
+#   ./install.sh DIR [DIR...]    # install only into the given dir(s), no hooks
+#   ./install.sh --no-hooks      # skills alone
 #   ./install.sh --copy          # copy instead of symlinking
 #   ./install.sh --force         # overwrite a non-symlink entry of the same name
 #   ./install.sh --uninstall     # remove installs that point at this repo
 #   ./install.sh --help
 #
 # Default targets: ~/.claude/skills  ~/.codex/skills  ~/.agents/skills
+# The hooks run through uv, so without it the skills install and the hooks do not.
 
 set -euo pipefail
 
@@ -25,9 +29,10 @@ MODE="install"
 METHOD="symlink"
 FORCE=0
 CREATE_MISSING=0
+WITH_HOOKS=1
 EXPLICIT_TARGETS=()
 
-usage() { sed -n '2,17p' "$0" | sed 's/^# \{0,1\}//'; exit "${1:-0}"; }
+usage() { sed -n '2,20p' "$0" | sed 's/^# \{0,1\}//'; exit "${1:-0}"; }
 
 while [[ $# -gt 0 ]]; do
   case "$1" in
@@ -35,6 +40,7 @@ while [[ $# -gt 0 ]]; do
     --copy)         METHOD="copy" ;;
     --force|-f)     FORCE=1 ;;
     --all)          CREATE_MISSING=1 ;;
+    --no-hooks)     WITH_HOOKS=0 ;;
     -h|--help)      usage 0 ;;
     -*)             echo "unknown flag: $1" >&2; usage 1 ;;
     *)              EXPLICIT_TARGETS+=("$1") ;;
@@ -44,6 +50,7 @@ done
 
 if [[ ${#EXPLICIT_TARGETS[@]} -gt 0 ]]; then
   TARGETS=("${EXPLICIT_TARGETS[@]}")
+  WITH_HOOKS=0
 else
   TARGETS=("${DEFAULT_TARGETS[@]}")
 fi
@@ -101,3 +108,44 @@ done
 
 if [[ "$MODE" == "uninstall" ]]; then echo "removed $removed"
 else echo "installed $installed, skipped $skipped, pruned $pruned"; fi
+
+[[ $WITH_HOOKS -eq 1 ]] || exit 0
+CLAUDE_DIR="$HOME/.claude"
+if [[ ! -d "$CLAUDE_DIR" ]]; then
+  echo "skip hooks (absent): $CLAUDE_DIR"
+  exit 0
+fi
+if ! command -v uv >/dev/null; then
+  echo "hooks not changed: uv is missing, install it (https://docs.astral.sh/uv/) and run this again" >&2
+  exit 1
+fi
+register() { uv run --quiet --script "$SCRIPT_DIR/scripts/register-hooks.py" "$@" "$CLAUDE_DIR/settings.json"; }
+
+# A registration never names a script that is not there: it goes first on the
+# way out and last on the way in.
+mkdir -p "$CLAUDE_DIR/hooks"
+if [[ "$MODE" == "uninstall" ]]; then
+  register --remove
+  for src in "$SCRIPT_DIR"/hooks/*.py; do
+    dest="$CLAUDE_DIR/hooks/$(basename "$src")"
+    if points_here "$dest" || { [[ -f "$dest" ]] && cmp -s "$src" "$dest"; }; then
+      rm -- "$dest"; echo "removed $dest"
+    fi
+  done
+  exit 0
+fi
+for src in "$SCRIPT_DIR"/hooks/*.py; do
+  dest="$CLAUDE_DIR/hooks/$(basename "$src")"
+  if [[ ( -e "$dest" || -L "$dest" ) && $FORCE -eq 0 ]] && ! points_here "$dest" \
+     && ! cmp -s "$src" "$dest"; then
+    echo "hooks not registered: $dest differs from $src, compare them, then use --force" >&2
+    exit 1
+  fi
+done
+for src in "$SCRIPT_DIR"/hooks/*.py; do
+  dest="$CLAUDE_DIR/hooks/$(basename "$src")"
+  rm -f -- "$dest"
+  if [[ "$METHOD" == "copy" ]]; then cp "$src" "$dest"; else ln -s "$src" "$dest"; fi
+  echo "linked hook $(basename "$src") -> $dest"
+done
+register
