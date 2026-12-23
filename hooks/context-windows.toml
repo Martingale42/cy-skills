@@ -1,0 +1,19 @@
+# Model id prefix to context window in tokens, the longest matching prefix wins,
+# a model with no entry gets no reminder about its context in any harness, a harness
+# that measures its own window uses that one, and source names where the figure was read.
+
+"claude-fable-5" = { window = 1_000_000, source = "https://code.claude.com/docs/en/model-config#extended-context" }
+"claude-fable-5-1" = { window = 1_000_000, source = "https://code.claude.com/docs/en/model-config#extended-context" }
+"claude-fable-5-2" = { window = 1_000_000, source = "https://code.claude.com/docs/en/model-config#extended-context" }
+"claude-opus-4-6" = { window = 200_000, source = "https://code.claude.com/docs/en/model-config#context-window-behind-an-llm-gateway" }
+"claude-opus-4-7" = { window = 1_000_000, source = "https://code.claude.com/docs/en/model-config#extended-context" }
+"claude-opus-4-8" = { window = 1_000_000, source = "https://code.claude.com/docs/en/model-config#extended-context" }
+"claude-opus-5" = { window = 1_000_000, source = "https://code.claude.com/docs/en/model-config#extended-context" }
+"claude-opus-5-5" = { window = 1_000_000, source = "https://code.claude.com/docs/en/model-config#extended-context" }
+"claude-opus-5-6" = { window = 1_000_000, source = "https://code.claude.com/docs/en/model-config#extended-context" }
+"claude-sonnet-5" = { window = 1_000_000, source = "https://code.claude.com/docs/en/model-config#extended-context" }
+"claude-sonnet-5-5" = { window = 1_000_000, source = "https://code.claude.com/docs/en/model-config#extended-context" }
+"claude-sonnet-5-6" = { window = 1_000_000, source = "https://code.claude.com/docs/en/model-config#extended-context" }
+"claude-haiku-4-5" = { window = 200_000, source = "https://platform.claude.com/docs/en/models/overview#all-models" }
+"claude-haiku-5-5" = { window = 1_000_000, source = "https://code.claude.com/docs/en/model-config#extended-context" }
+"gemini-4-neon" = { window = 1_000_000, source = "the owner" }

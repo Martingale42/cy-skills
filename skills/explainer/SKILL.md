@@ -59,8 +59,9 @@ both types.
 
 Explore read-only until the decisions below can be asked with real facts: what exists on this
 host, what is missing, what the data covers. Then ask the owner the open decisions in one
-AskUserQuestion. Each decision has a recommended default. Record any decision the owner already
-stated, and leave it out of the question.
+form, with the harness's question tool (`~/.claude/skills/handoff/references/harness.md`,
+"Ask the owner a question"). Each decision has a recommended default. Record any decision
+the owner already stated, and leave it out of the question.
 
 - **What can run:** full rerun, outputs only, or a synthetic world plus an analogue.
 - **Compute:** GPU or CPU, and the budget past which you stop and ask.

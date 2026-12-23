@@ -271,6 +271,10 @@ def main(argv: list[str]) -> int:
         rev = argv[i + 1]
         del argv[i:i + 2]
     base: str | None = None  # set => report only findings the change introduced
+
+    # Claude Code sends this input itself, and three cy-skills adapters build the same shape
+    # for their harnesses: hooks/adapters/antigravity.py, omp.ts and opencode.js, so what is
+    # read here changes together with all three.
     if "--from-hook" in argv:
         payload = json.load(sys.stdin)
         fp = (payload.get("tool_input") or {}).get("file_path")

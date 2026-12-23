@@ -80,7 +80,7 @@ Reached by their own description, not by a route:
 - **`research`** — cited findings from primary sources, left as a file.
 - **`browser-iteration`** — driving a real browser for visual correctness.
 - **`explainer`** — someone else's research, run or checked, then taught as a lesson-book page.
-- **`handoff`** — carry the work into a new session through a task chip.
+- **`handoff`** — carry the work into a new session in its own worktree.
 
 These are user-invoked, so no skill reaches them and neither does this map —
 each is yours to type:

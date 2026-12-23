@@ -28,7 +28,7 @@ interviewing ──> ticketing ──> implementing ──> reviewing ──> la
 | `interviewing` | Facts are the agent's to look up, decisions are the owner's. Questions come in rounds with a recommended answer each, scenarios and populations before parameters. A one-sentence change is designed in the conversation and built; anything larger becomes a spec with its decided trade-offs and one verification step chosen for the claim the change makes. |
 | `spike` | Interviewing's branch for a question whose answer is a number: run in scratch under a run id, and the number returns to the spec as a decided trade-off. |
 | `ticketing` | Spec to tickets with blocking edges and a check each, published to the tracker: GitHub issues, or `docs/plans/*-tickets.md` when there is no GitHub remote. |
-| `implementing` | Dispatches the tracker's frontier to fresh implementers in their own worktrees, spec-reviews each ticket, and merges it onto one integration branch (or a pull request per ticket when the owner reviews each landing). Held questions are reconciled against the spec and reach the owner as amendments, once per phase. |
+| `implementing` | Dispatches the tracker's frontier to fresh implementers in their own worktrees, spec-reviews each ticket, and merges it onto one integration branch (or a pull request per ticket when the owner reviews each landing). Held questions are reconciled against the spec and reach the owner as amendments, once per phase. Needs Orca. |
 | `reviewing` | One review of the whole branch on three axes (Spec, Standards, Attack). Every finding leaves with one disposition (fix now, needs decision, defer, drop), and the needs-decision items reach the owner at one checkpoint per branch. Also the entrance for findings that arrive from elsewhere. |
 | `landing` | Runs the project's checks, merges or opens the pull request with the review ledger, closes the tickets and cleans the worktree and its branches, local and remote. |
 
@@ -51,7 +51,7 @@ takes and records.
 | `research` | Investigates a question against primary sources and files the findings in the repository. |
 | `resolving-merge-conflicts` | Takes over when a merge stops. |
 | `using-git-worktrees` | Makes sure work starts in an isolated workspace. |
-| `handoff` | Moves work into a new session in its own worktree. |
+| `handoff` | Carries work into a new session in its own worktree, which this session starts through Orca as its child. Needs Orca. |
 | `browser-iteration` | Visual iteration in a real browser. |
 | `maintaining-project-docs` | Where each document lives and which event rewrites it. Ships templates, a scaffold script and a document shape linter. |
 | `explainer` | Someone else's research (a paper, a repository, executed notebooks, a model, a backtest), run or checked first, then explained as an interactive page with an offline copy. Writes Traditional Chinese by design. |
@@ -72,13 +72,27 @@ descriptions per turn.
 A skill says what to do; a hook holds a session to it. One of these exists
 because the rule was already in a skill and was not followed: a round of
 parallel tickets left its merged worktrees on disk until the disk was almost full.
-They run in Claude Code alone, on every project of the machine.
+They run in Claude Code, Antigravity, OMP and OpenCode 2, on every project of
+the machine. Each rule is one script, and `hooks/adapters/` holds one file per
+harness that turns its events into that script's input.
 
-| Hook | What it does |
+| Hook | What it does | Runs in |
+|---|---|---|
+| `session_note.py` | Tells a session its role in an Orca Run. Past 50% of the model's context window it reminds the session to propose a `handoff` before a new main task; past 80% it tells the session once to ask you whether to hand off, or a worker to report. A model `context-windows.toml` does not record gets neither. | all four |
+| `no-long-sleep.py` | Refuses a foreground `sleep` over 60 s in a main session, which would hold its turn open and keep messages from other sessions out. | all four |
+| a project's own `scripts/doc-lint.py` | After a file is written and when a turn ends, hands the model what the project's doc-lint finds. | Antigravity, OMP and OpenCode 2; Claude Code runs it from the project's own `.claude/settings.json`, which `scaffold-docs.sh` writes |
+| `merged-worktrees.py` | After a `git merge` or `cherry-pick`, names the session's own merged subagent worktrees, and refuses a new subagent while one is left. It names them and deletes nothing. | Claude Code |
+
+`install.sh` puts them into every harness whose directory it finds and says
+which it skipped. It changes only entries that resolve into this repository,
+so other tools' hooks in the same files and directories stay as they are.
+
+| Harness | What `install.sh` adds |
 |---|---|
-| `context-watch.py` | Tells a session past 500k tokens of context to propose a `handoff` before a new main task, and past 800k before any more work. |
-| `merged-worktrees.py` | After a `git merge` or `cherry-pick`, names the session's own merged subagent worktrees, and refuses a new subagent while one is left. It names them and deletes nothing. |
-| `no-long-sleep.py` | Refuses a foreground `sleep` over 60 s in a main session, which would hold its turn open and keep messages from other sessions out. |
+| Claude Code | links under `~/.claude/hooks/`, registrations in `~/.claude/settings.json` |
+| Antigravity | the group `cy-skills` in `~/.gemini/config/hooks.json` |
+| OMP | the link `~/.omp/agent/extensions/cy-skills-hooks.ts` |
+| OpenCode 2 | the link `~/.config/opencode/plugins/cy-skills-hooks.js` |
 
 ## Install
 
@@ -97,15 +111,28 @@ The script links each skill under the name in its frontmatter and skips any
 entry of the same name it did not create, unless `--force` is given. Install
 is a symlink, so an edit in the clone changes every agent at once.
 
-Installing the hooks edits `~/.claude/settings.json`: their registrations are
-merged in beside whatever is there, and the file as it was is kept next to it
-as `settings.json.before-cy-skills`. Running the script again changes nothing.
+Installing the hooks edits two files that other tools write too,
+`~/.claude/settings.json` and `~/.gemini/config/hooks.json`: the
+registrations are merged in beside whatever is there, and each file as it was
+is kept next to it under its name plus `.before-cy-skills`. The hooks run
+through [`uv`](https://docs.astral.sh/uv/); without it the skills install and
+the hooks do not. Running the script again changes nothing.
 
 What the set assumes from its surroundings:
 
-- An agent harness with skills, subagents and git worktrees. It is written
-  against Claude Code; the other two directories are linked for agents that
-  read the same format.
+- An agent harness with skills, subagents and git worktrees. No skill names
+  a harness's tool: each says what it needs in one sentence and points at
+  `skills/handoff/references/harness.md`, which holds the commands for
+  Claude Code, Antigravity, OMP and OpenCode 2.
+- [Orca](https://github.com/stablyai/orca) for `handoff` and `implementing`.
+  `handoff` starts its next session as an Orca child, and `implementing`
+  coordinates one Orca Run of implementer, reviewer and merger workers.
+  Outside Orca both stop with one sentence. The tag `ccd-last-supported`
+  marks the last commit whose two skills run in Claude Code Desktop.
+- A roster of your own, `~/.agents/roster.toml`, saying which harness, model
+  and effort each tier of work takes; the harness reference gives its shape
+  under "Pick a tier from the roster". Without one, every role runs in the
+  coordinator's own harness.
 - `git`, and `gh` for projects whose tracker is GitHub issues. The Python
   scripts run through `uv`.
 - `orient` is user-invoked, so nothing reaches it unless the user's global
@@ -120,8 +147,8 @@ it does. These are the checks this repository holds, and what each covers.
 
 | Check | What it shows | Where |
 |---|---|---|
-| Structure | Six checks in one command: no skill missing from the map, no reference to a retired skill, one path convention, the vocabulary skills reachable from a real caller, every reference to a user-invoked skill says whose hop it is, every bundled reference file named by a pointer. | `scripts/verify-design.sh` |
-| Hooks | What each hook refuses and lets through, and that the installer keeps other settings, can run twice and can be undone, each in a temporary home directory. | `tests/test_hooks.py` |
+| Structure | Seven checks in one command: no skill missing from the map, no reference to a retired skill, one path convention, the vocabulary skills reachable from a real caller, every reference to a user-invoked skill says whose hop it is, every bundled reference file named by a pointer, no harness tool name outside the harness reference. | `scripts/verify-design.sh` |
+| Hooks | What each hook refuses and lets through in each of the four harnesses, and that the installer keeps other tools' entries, can run twice and can be undone, each in a temporary home directory. The OMP and OpenCode 2 tests need `bun` or `node` and are skipped without one. | `tests/` |
 | Resident cost | Invocation mode per skill and the description bytes charged per turn. | `scripts/audit.sh` |
 | Behaviour benchmark | Old skill text against new on scripted scenarios. Each run gets a fresh copy of a scratch repository and only the path of the `SKILL.md` under test; mechanical items are checked by script, judgement items by a separate grader against a fixed rubric with quoted evidence. Three runs per variant. | `docs/measurements/2026-09-18-spine-pruning-benchmark.md`, `docs/measurements/2026-10-06-sdd-ready-scheduling.md` |
 | Field audit | What the skills did in real use, counted from session transcripts, git histories and issues: which skills fire, where review findings go, which questions implementers send back and why. Two audits; each led to a redesign recorded in the changelog. | `docs/measurements/2026-10-22-harness-audit.md`, `docs/measurements/2026-11-01-pipeline-audit.md` |

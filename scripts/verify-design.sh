@@ -94,5 +94,25 @@ for d in skills/*/; do
   done <<<"$(find "$d" -name '*.md' ! -name SKILL.md)"
 done
 
+echo "7. harness tool names stay in the harness reference"
+# A skill says what it needs in one generic sentence and points at
+# $HARNESS_REF for the command, so the same text works in every harness. Every
+# text file counts, since a skill's templates and scripts reach the agent too.
+#
+# OMP's `task`, `ask` and `todo` and OpenCode 2's `subagent` and `question`
+# are ordinary words, so like `prototype` in check 2 they match only backticked.
+HARNESS_REF=skills/handoff/references/harness.md
+HARNESS_TOOLS='mcp__[A-Za-z0-9_]+'
+HARNESS_TOOLS+='|\b(ListAgents|SendMessage|AskUserQuestion|EnterWorktree|ExitWorktree|WorktreeCreate)\b'
+HARNESS_TOOLS+='|\b(TaskCreate|TaskUpdate|TaskList|TaskGet|TodoWrite|todowrite|ToolSearch|invoke_subagent|subagent_type)\b'
+HARNESS_TOOLS+='|\b(ask_question|update_steps|define_subagent|manage_subagents)\b'
+HARNESS_TOOLS+='|\b(spawn_task|archive_session|get_session)\b'
+HARNESS_TOOLS+='|isolation: "worktree"|\b(Agent|Task) (tool|call)\b'
+HARNESS_TOOLS+='|`(task|subagent|ask|todo|question)`'
+while IFS=: read -r f ln tool; do
+  [ -n "$f" ] || continue
+  echo "   HARNESS TOOL $tool <- $f:$ln"; fail=1
+done <<<"$(grep -RnoIE -- "$HARNESS_TOOLS" skills 2>/dev/null | grep -v "^$HARNESS_REF:")"
+
 [ $fail -eq 0 ] && echo "PASS" || echo "FAIL"
 exit $fail

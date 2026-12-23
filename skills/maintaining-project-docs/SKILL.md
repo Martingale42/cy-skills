@@ -262,13 +262,18 @@ writing happens.
   rule and offending line. A tree carrying old debt is gated on "adds none"
   while the debt is cleared in its own sub-project; `--all` reports
   everything for that job.
-- **Three callers, one script.** `.claude/settings.json` (template:
-  `templates/claude-settings.template.json`) runs it as a `PostToolUse` hook
-  on `Write|Edit` (exit 2 feeds the reason back to the model, which fixes the
-  file in the same turn) and as a `Stop` hook over the diff. The project's
-  pre-commit config and CI lint job call the same script, so a human edit is
-  held to the same shape. Keep `.claude/settings.json` and `.claude/rules/`
-  tracked; only `.claude/settings.local.json` is personal.
+- **Three callers, one script.** A hook runs it after every file write (the
+  findings go back to the model, which fixes the file in the same turn) and
+  over the diff when a turn ends. In Claude Code that hook is the project's
+  own: `.claude/settings.json` (template:
+  `templates/claude-settings.template.json`), which `scaffold-docs.sh`
+  writes. In Antigravity, OMP and OpenCode 2 it is the adapter cy-skills'
+  `install.sh` puts in for the whole machine, which runs the script of
+  whichever project the session works in and builds the input Claude Code
+  would send, so a project registers nothing there. The project's pre-commit
+  config and CI lint job call the same script, so a human edit is held to
+  the same shape. Keep `.claude/settings.json` and `.claude/rules/` tracked;
+  only `.claude/settings.local.json` is personal.
 - **`.claude/rules/docs.md`** (template: `templates/docs-rule.template.md`) is
   the four-line statement of the shapes, path-scoped to the lifecycle docs so
   it costs nothing until one of them is opened.

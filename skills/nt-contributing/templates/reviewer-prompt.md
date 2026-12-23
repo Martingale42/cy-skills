@@ -3,10 +3,12 @@
 Runs once per round after `/code-review low` (stage C) has reported. It does
 not repeat that review. It checks the two things no tool checks: the manual
 rules from NT's coding standards, and that every stage C finding is actually
-fixed. Paste the template; fill the bracketed parts.
+fixed. Dispatch through the subagent tool your harness lists; the harness
+reference names it (`~/.claude/skills/handoff/references/harness.md`,
+"Spawn an in-harness subagent"). Paste the template; fill the bracketed parts.
 
 ```
-Agent tool (general-purpose):
+In-harness subagent (general-purpose):
   description: "Targeted review: [short name]"
   prompt: |
     You are the last reviewer before a NautilusTrader pull request goes to its

@@ -1,12 +1,15 @@
 # Implementer subagent prompt
 
 One implementer per change. It writes the code, the tests, and commits locally.
-It never pushes and never touches GitHub. Paste the template; fill the
-bracketed parts. On a fix round after review, the "Task" section is the
-findings to fix and "Context" carries the previous implementer's report.
+It never pushes and never touches GitHub. Dispatch through the subagent tool
+your harness lists; the harness reference names it
+(`~/.claude/skills/handoff/references/harness.md`, "Spawn an in-harness
+subagent"). Paste the template; fill the bracketed parts. On a fix round after
+review, the "Task" section is the findings to fix and "Context" carries the
+previous implementer's report.
 
 ```
-Agent tool (general-purpose):
+In-harness subagent (general-purpose):
   description: "Implement NT change: [short name]"
   prompt: |
     You are implementing a change to NautilusTrader for a pull request to

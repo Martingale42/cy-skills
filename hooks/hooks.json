@@ -1,8 +1,19 @@
 {
-  "UserPromptSubmit": [{"script": "context-watch.py", "timeout": 10}],
-  "PreToolUse": [
-    {"matcher": "Agent", "script": "merged-worktrees.py", "timeout": 30},
-    {"matcher": "Bash", "script": "no-long-sleep.py", "timeout": 10}
-  ],
-  "PostToolUse": [{"matcher": "Bash", "script": "merged-worktrees.py", "timeout": 30}]
+  "claude": {
+    "UserPromptSubmit": [{"script": "adapters/claude.py", "timeout": 10}],
+    "SessionStart": [{"matcher": "resume|compact", "script": "adapters/claude.py", "timeout": 10}],
+    "PreToolUse": [
+      {"matcher": "Agent", "script": "merged-worktrees.py", "timeout": 30},
+      {"matcher": "Bash", "script": "no-long-sleep.py", "timeout": 10}
+    ],
+    "PostToolUse": [{"matcher": "Bash", "script": "merged-worktrees.py", "timeout": 30}]
+  },
+  "antigravity": {
+    "PreInvocation": [{"script": "adapters/antigravity.py", "timeout": 10}],
+    "PreToolUse": [{"matcher": "run_command", "script": "adapters/antigravity.py", "timeout": 10}],
+    "PostToolUse": [
+      {"matcher": "write_file|edit_file", "script": "adapters/antigravity.py", "timeout": 30}
+    ],
+    "Stop": [{"script": "adapters/antigravity.py", "timeout": 30}]
+  }
 }

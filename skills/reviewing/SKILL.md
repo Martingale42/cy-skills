@@ -192,7 +192,7 @@ through step 3 like any arrival.
    checked as step 4 checks a fix, a gate fix's re-attack included, with
    its ledger line updated, since `landing` runs only the project's checks.
    Whoever applies the answer to an item held in the tracker, this session
-   or the controller after it, flips the item to `closed @<short sha>` of
+   or the coordinator after it, flips the item to `closed @<short sha>` of
    the last commit that applied it (the flip's own, when the answer commits
    nothing), since an item left in `needs-decision` returns at the next
    boundary as unanswered and stops its pull request at `landing`. An

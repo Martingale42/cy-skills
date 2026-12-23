@@ -7,11 +7,38 @@ All notable changes to this project are documented here. The format is based on
 
 ### Added
 
-- `hooks/` — the Claude Code hooks the skills rely on travel with them:
-  `context-watch`, `merged-worktrees` and `no-long-sleep`. `install.sh` links
-  them and merges their registrations into `~/.claude/settings.json` without
-  touching other tools' hooks; `--no-hooks` leaves them out. `tests/` runs the
-  hooks and the installer in temporary home directories.
+- `AGENTS.md` now holds the project instructions and `CLAUDE.md` imports it,
+  so harnesses that read only `AGENTS.md` get the project rules.
+
+- `skills/handoff/references/harness.md` — the commands for a child session,
+  a message, a worktree, a subagent, an owner question, a transcript and a
+  task list, Orca CLI first and each harness's native tool after it, plus
+  coordinating a Run, learning whether a session is its coordinator or a
+  worker, and picking a tier from the roster. `verify-design.sh` fails on a
+  harness tool name anywhere in `skills/` outside this reference — the
+  baseline that used to record exceptions is gone — and on a reference file
+  no pointer names.
+
+- The roster — the owner's file `~/.agents/roster.toml`, outside the
+  repository — says which harness, model and effort each tier of work takes,
+  and picks the reviewer of any work as the first review entry whose `agent`
+  differs from the author's. Its orchestrator entries are what a session that
+  coordinates a Run runs on, and `handoff` offers them to the owner who starts
+  one. `skills/handoff/references/harness.md`, "Pick a tier from the roster",
+  documents its shape; with no roster or no tier for the work, every role runs
+  in the coordinator's own harness.
+
+- `hooks/` — the hooks the skills rely on travel with them: `session_note.py`
+  tells a session its role in an Orca Run, reminds it at 50% of its context
+  window to propose a hand-off before a new main task and has it ask the
+  owner once at 80%, for the models `context-windows.toml` records,
+  `no-long-sleep.py` refuses a long foreground sleep, and
+  `merged-worktrees.py`, Claude Code's alone, names merged subagent worktrees.
+  `hooks/adapters/` holds one file per harness, so the same rules run in
+  Claude Code, Antigravity, OMP and OpenCode 2. `install.sh` links the
+  scripts and puts each adapter where its harness reads it, touching only
+  entries that resolve into this repository; `--no-hooks` leaves them out.
+  `tests/` runs the hooks and the installer in temporary home directories.
 
 - `explainer` — someone else's research (a paper, a code repo, executed
   notebooks whose code is missing, a trained model, a strategy backtest) is
@@ -140,11 +167,20 @@ All notable changes to this project are documented here. The format is based on
 
 ### Changed
 
+- `handoff` and `implementing` run only inside Orca, and stop with one
+  sentence outside it. `handoff` starts its next session as an Orca child on
+  the harness, model and effort the roster's tier names; `implementing`
+  coordinates one Run of implementer, spec reviewer and merger workers, each
+  at its tier, waiting by ending its turn. They no longer run in Claude Code
+  Desktop: the annotated tag `ccd-last-supported` marks the last commit on
+  the default branch where they did.
+
 - A merged ticket leaves nothing behind. `implementing`'s merge step ends only
   when the ticket's worktrees are gone and its branch is deleted here and on
   the remote; a fix found later goes to a fresh implementer. `landing` deletes
-  the branch and its set's ticket branches on the remote too. The controller
-  waits by ending its turn, with one background timer as a fallback.
+  the branch and its set's ticket branches on the remote too. The coordinator
+  waits by ending its turn; every report, question and escalation arrives as
+  a message, and no timer stands behind the wait.
 
 - The rules a spec states about its types are found by search, not
   recalled. `interviewing`'s step 4 builds a field trace before the

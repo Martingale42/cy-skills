@@ -35,15 +35,17 @@ it and stop. Both `--force` and `clean -x` would delete it instead.
 
 **Without the marker:** the host environment made this workspace, and
 removing it while its session is live pulls it out from under that session.
-Hand it back first: ask the user to archive the session, or archive it with
-`archive_session` once they agree to that session by name. Then re-run
-`git worktree list`:
+Hand it back first: ask the user to hand it back, or remove the worktree
+with the command in `~/.claude/skills/handoff/references/harness.md`
+("Create and remove a worktree") once they agree to that session by name.
+Then re-run `git worktree list`:
 
 - **Gone:** the host removed it.
 - **Still there, local session:** the host kept it because it holds
   uncommitted changes. Discarding them is the user's call; stop here.
-- **Still there, remote session** (`get_session` says whether it is
-  remote): the host's cleanup reaches only the computer the app runs on.
+- **Still there, remote session** (the session list says whether it is
+  remote, per "Message another session" in the harness reference): the host's
+  cleanup reaches only the computer the app runs on.
   Remove it yourself with the **With the marker** block; `remove` refusing
   means uncommitted work, so show it and stop.
 

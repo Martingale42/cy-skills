@@ -3,11 +3,13 @@
 Drafts the text the author will approve at stage E: the pull request body, or
 the issue body when the run ends in an issue instead. Runs after the
 implementer's commit exists (for a PR) or after the explorer reports (for an
-issue). It writes files in the scratchpad; it never touches GitHub. Paste the
-template; fill the bracketed parts.
+issue). It writes files in the scratchpad; it never touches GitHub. Dispatch
+through the subagent tool your harness lists; the harness reference names it
+(`~/.claude/skills/handoff/references/harness.md`, "Spawn an in-harness
+subagent"). Paste the template; fill the bracketed parts.
 
 ```
-Agent tool (general-purpose):
+In-harness subagent (general-purpose):
   description: "Draft NT [PR|issue] text: [short name]"
   prompt: |
     You are drafting text a human contributor will submit to
